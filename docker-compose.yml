@@ -1,0 +1,21 @@
+services:
+  resume-builder:
+    build:
+      context: ./app
+      dockerfile: Dockerfile
+    container_name: resume-builder
+    restart: unless-stopped
+    ports:
+      - "8501:8501"
+    env_file:
+      - .env
+    environment:
+      - XDG_CACHE_HOME=/app/data/tectonic_cache
+    volumes:
+      - ./data:/app/data
+      - ./templates:/app/templates
+      - ./app:/app
+    deploy:
+      resources:
+        limits:
+          memory: 512M

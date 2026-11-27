@@ -1,0 +1,160 @@
+%-----------------------------------------------------------------------------------------------------------------------------------------------%
+%	Based on the MIT-licensed autoCV template by Jitin Nair (c) 2021  -  https://github.com/jitinnair1/autoCV
+%	Rendered by tex_builder.py with Jinja. Tags use custom delimiters; a trailing percent sign swallows the newline after a tag.
+%-----------------------------------------------------------------------------------------------------------------------------------------------%
+\documentclass[a4paper,11pt]{article}
+
+\usepackage{url}
+\usepackage{parskip}
+\RequirePackage{color}
+\RequirePackage{graphicx}
+\usepackage[usenames,dvipsnames]{xcolor}
+\usepackage[scale=0.9]{geometry}
+\usepackage{tabularx}
+\usepackage{enumitem}
+\newcolumntype{C}{>{\centering\arraybackslash}X}
+\usepackage{titlesec}
+
+\titleformat{\section}{\Large\scshape\raggedright}{}{0em}{}[\titlerule]
+\titlespacing{\section}{0pt}{9pt}{8pt}
+
+\usepackage[unicode, draft=false]{hyperref}
+\definecolor{linkcolour}{rgb}{0,0.2,0.6}
+\hypersetup{colorlinks,breaklinks,urlcolor=linkcolour,linkcolor=linkcolour}
+\usepackage{fontawesome5}
+
+\begin{document}
+\pagestyle{empty}
+
+%------------------------------ TITLE ------------------------------
+\begin{tabularx}{\linewidth}{@{} C @{}}
+\Huge{\VAR{contact.full_name}} \\[7.5pt]
+\BLOCK{ set ns = namespace(first=true) }%
+\BLOCK{ if contact.github }%
+\BLOCK{ if not ns.first } \ $|$ \ \BLOCK{ endif }%
+\href{\BLOCK{ if contact.github.startswith("http") }\VAR{contact.github}\BLOCK{ else }https://github.com/\VAR{contact.github}\BLOCK{ endif }}{\raisebox{-0.05\height}\faGithub\ \VAR{contact.github | replace("https://", "") | replace("http://", "")}}%
+\BLOCK{ set ns.first = false }%
+\BLOCK{ endif }%
+\BLOCK{ if contact.linkedin }%
+\BLOCK{ if not ns.first } \ $|$ \ \BLOCK{ endif }%
+\href{\BLOCK{ if contact.linkedin.startswith("http") }\VAR{contact.linkedin}\BLOCK{ else }https://\VAR{contact.linkedin}\BLOCK{ endif }}{\raisebox{-0.05\height}\faLinkedin\ \VAR{contact.linkedin | replace("https://", "") | replace("http://", "")}}%
+\BLOCK{ set ns.first = false }%
+\BLOCK{ endif }%
+\BLOCK{ if contact.portfolio }%
+\BLOCK{ if not ns.first } \ $|$ \ \BLOCK{ endif }%
+\href{\BLOCK{ if contact.portfolio.startswith("http") }\VAR{contact.portfolio}\BLOCK{ else }https://\VAR{contact.portfolio}\BLOCK{ endif }}{\raisebox{-0.05\height}\faGlobe\ \VAR{contact.portfolio | replace("https://", "") | replace("http://", "")}}%
+\BLOCK{ set ns.first = false }%
+\BLOCK{ endif }%
+\BLOCK{ if contact.email }%
+\BLOCK{ if not ns.first } \ $|$ \ \BLOCK{ endif }%
+\href{mailto:\VAR{contact.email}}{\raisebox{-0.05\height}\faEnvelope\ \VAR{contact.email}}%
+\BLOCK{ set ns.first = false }%
+\BLOCK{ endif }%
+\BLOCK{ if contact.phone }%
+\BLOCK{ if not ns.first } \ $|$ \ \BLOCK{ endif }%
+\raisebox{-0.05\height}\faMobile\ \VAR{contact.phone}%
+\BLOCK{ endif }%
+ \\
+\end{tabularx}
+
+%------------------------------ SUMMARY ------------------------------
+\BLOCK{ if summary }%
+\section{Summary}
+\VAR{summary}
+\BLOCK{ endif }%
+
+%------------------------------ SKILLS ------------------------------
+\BLOCK{ if skills }%
+\section{Skills}
+\begin{tabularx}{\linewidth}{@{}l X@{}}
+\BLOCK{ for group in skills }%
+\textbf{\VAR{group.category}} & \VAR{group.skills | join(", ")} \\[2pt]
+\BLOCK{ endfor }%
+\end{tabularx}
+\BLOCK{ endif }%
+
+%------------------------------ EXPERIENCE ------------------------------
+\BLOCK{ if experience }%
+\section{Work Experience}
+\BLOCK{ for exp in experience }%
+\begin{tabularx}{\linewidth}{ @{}X r@{} }
+\textbf{\VAR{exp.role}}, \VAR{exp.company}\BLOCK{ if exp.location }, \VAR{exp.location}\BLOCK{ endif } & \hfill \VAR{exp.start_date}\BLOCK{ if exp.end_date } -- \VAR{exp.end_date}\BLOCK{ endif } \\[3.75pt]
+\BLOCK{ if exp.bullets }%
+\multicolumn{2}{@{}X@{}}{
+\begin{minipage}[t]{\linewidth}
+    \begin{itemize}[nosep,after=\strut, leftmargin=1em, itemsep=3pt]
+\BLOCK{ for b in exp.bullets }%
+        \item[--] \VAR{b}
+\BLOCK{ endfor }%
+    \end{itemize}
+\end{minipage}
+} \\
+\BLOCK{ endif }%
+\end{tabularx}
+\vspace{4pt}
+\BLOCK{ endfor }%
+\BLOCK{ endif }%
+
+%------------------------------ PROJECTS ------------------------------
+\BLOCK{ if projects }%
+\section{Projects}
+\BLOCK{ for proj in projects }%
+\begin{tabularx}{\linewidth}{ @{}X r@{} }
+\textbf{\VAR{proj.name}}\BLOCK{ if proj.tech_stack } $|$ \textit{\VAR{proj.tech_stack}}\BLOCK{ endif } & \hfill \BLOCK{ if proj.link }\href{\VAR{proj.link}}{Link}\BLOCK{ else }\VAR{proj.date}\BLOCK{ endif } \\[3.75pt]
+\BLOCK{ if proj.bullets }%
+\multicolumn{2}{@{}X@{}}{
+\begin{minipage}[t]{\linewidth}
+    \begin{itemize}[nosep,after=\strut, leftmargin=1em, itemsep=3pt]
+\BLOCK{ for b in proj.bullets }%
+        \item[--] \VAR{b}
+\BLOCK{ endfor }%
+    \end{itemize}
+\end{minipage}
+} \\
+\BLOCK{ endif }%
+\end{tabularx}
+\vspace{4pt}
+\BLOCK{ endfor }%
+\BLOCK{ endif }%
+
+%------------------------------ EDUCATION ------------------------------
+\BLOCK{ if education }%
+\section{Education}
+\begin{tabularx}{\linewidth}{@{}l X@{}}
+\BLOCK{ for edu in education }%
+\VAR{edu.dates} & \textbf{\VAR{edu.institution}}\BLOCK{ if edu.location }, \VAR{edu.location}\BLOCK{ endif } \hfill \VAR{edu.gpa_or_notes} \\
+ & \VAR{edu.degree}\BLOCK{ if edu.field_of_study } in \VAR{edu.field_of_study}\BLOCK{ endif } \\[3pt]
+\BLOCK{ endfor }%
+\end{tabularx}
+\BLOCK{ endif }%
+
+%------------------------------ PUBLICATIONS ------------------------------
+\BLOCK{ if publications }%
+\section{Publications}
+\BLOCK{ for pub in publications }%
+\begin{tabularx}{\linewidth}{@{}X r@{}}
+\textbf{\VAR{pub.title}} & \hfill \VAR{pub.date} \\
+\multicolumn{2}{@{}X@{}}{\VAR{pub.authors}\BLOCK{ if pub.venue }. \textit{\VAR{pub.venue}}\BLOCK{ endif }} \\
+\end{tabularx}
+\BLOCK{ endfor }%
+\BLOCK{ endif }%
+
+%------------------------------ CERTIFICATIONS ------------------------------
+\BLOCK{ if certifications }%
+\section{Certifications}
+\VAR{certifications | join(", ")}
+\BLOCK{ endif }%
+
+%------------------------------ LANGUAGES ------------------------------
+\BLOCK{ if languages }%
+\section{Languages}
+\BLOCK{ for l in languages }%
+\VAR{l.language}\BLOCK{ if l.proficiency } (\VAR{l.proficiency})\BLOCK{ endif }\BLOCK{ if not loop.last }, \BLOCK{ endif }%
+\BLOCK{ endfor }%
+
+\BLOCK{ endif }%
+
+\vfill
+\center{\footnotesize Last updated: \today}
+
+\end{document}
