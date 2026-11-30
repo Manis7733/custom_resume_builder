@@ -21,32 +21,41 @@ if "gap_report" not in st.session_state:
 tab_memory, tab_tailor = st.tabs(["1. Persistent Memory", "2. JD Gap Audit & Build CV"])
 
 # --- TAB 1: PERSISTENT MEMORY ---
+
 with tab_memory:
     col1, col2 = st.columns([1, 1])
 
     with col1:
         st.subheader("Upload / Merge Resume Anytime")
-        uploaded = st.file_uploader("Upload PDF, DOCX, TXT, or TEX", type=["pdf", "docx", "txt", "tex"])
-        if uploaded and st.button("Extract & Merge into Memory", type="primary"):
-            with st.spinner("Parsing and merging into persistent memory..."):
-                raw_text = extract_text_from_upload(uploaded.name, uploaded.read())
-                try:
-                    updated = merge_resume_into_memory(raw_text, st.session_state.profile)
-                except genai_errors.ServerError:
-                    st.error("The AI model is busy right now. Please click Merge again in a minute.")
-                    st.stop()
-                except genai_errors.ClientError as e:
-                    st.error(f"Model request failed: {e}")
-                    st.stop()
-                save_profile(updated)
-                st.session_state.profile = updated
-                st.success("Memory updated!")
+        uploaded_files = st.file_uploader(
+            "Upload PDF, DOCX, TXT, or TEX",
+            type=["pdf", "docx", "txt", "tex"],
+            accept_multiple_files=True,
+        )
+        if uploaded_files and st.button("Extract & Merge into Memory", type="primary"):
+            with st.spinner(f"Parsing and merging {len(uploaded_files)} file(s) into persistent memory..."):
+                current_profile = st.session_state.profile
+                for uploaded in uploaded_files:
+                    raw_text = extract_text_from_upload(uploaded.name, uploaded.read())
+                    current_profile = merge_resume_into_memory(raw_text, current_profile)
+                save_profile(current_profile)
+                st.session_state.profile = current_profile
+                st.success(f"Memory updated from {len(uploaded_files)} file(s)!")
 
         st.subheader("Add Quick Memory Fact")
-        new_note = st.text_input("e.g., Reduced API p99 latency by 40% using Redis caching")
-        if st.button("Save Fact to Memory") and new_note:
-            st.session_state.profile = add_memory_note(new_note)
-            st.success("Fact saved to persistent memory.")
+        new_notes = st.text_area(
+            "Add detailed accomplishments, project context, or multiple bullet points (one fact per line):",
+            placeholder=(
+                "e.g., Reduced API p99 latency by 40% using Redis caching.\n"
+                "Led migration of 12 microservices to Kubernetes with zero downtime."
+            ),
+            height=140,
+        )
+        if st.button("Save Fact to Memory") and new_notes.strip():
+            lines = [line.strip() for line in new_notes.splitlines() if line.strip()]
+            for line in lines:
+                st.session_state.profile = add_memory_note(line)
+            st.success(f"Saved {len(lines)} fact(s) to persistent memory.")
 
     with col2:
         st.subheader("Stored Master Profile (`master_profile.json`)")
@@ -54,7 +63,8 @@ with tab_memory:
 
 # --- TAB 2: JD AUDIT & HUMAN APPROVAL ---
 with tab_tailor:
-    role_tag = st.text_input("Target Role Label (for output filename)", value="Backend_Engineer")
+    # role_tag = st.text_input("Target Role Label (for output filename)", value="Backend_Engineer")
+    role_tag = st.text_area("Target Role Label (for output filename)", value="Backend_Engineer",height=140)
     jd_text = st.text_area("Paste Job Description", height=220)
 
     if st.button("Run Gap Analysis", type="primary", disabled=not jd_text.strip()):
